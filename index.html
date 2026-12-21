@@ -690,7 +690,7 @@
     let isCleanMode = false;
     let activeItemIndex = null;
     let pendingEditImageData = null;
-    let authPurpose = null; // "clean" | "editItem"
+    let authPurpose = null; // "clean" | "editItem" | "changeBag"
 
     // DOM 참조
     const appViewport = document.getElementById("app-viewport");
@@ -873,10 +873,10 @@
     backToBagBtn.addEventListener("click", showBagView);
 
     // -----------------------------------------
-    // 3. 가방 이미지 변경 (랜딩 뷰 전용 - 즉시 파일 선택기 오픈)
+    // 3. 가방 이미지 변경 (인증 후 파일 선택기 오픈)
     // -----------------------------------------
     changeBagBtn.addEventListener("click", function () {
-      bagFileInput.click();
+      openAuthModal("changeBag");
     });
 
     bagFileInput.addEventListener("change", function (e) {
@@ -987,6 +987,8 @@
             enterCleanMode();
           } else if (target === "editItem") {
             enterModalEditMode();
+          } else if (target === "changeBag") {
+            bagFileInput.click();
           }
         } else {
           authPasswordInput.value = "";
