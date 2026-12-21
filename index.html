@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MOBILE PREVIEW // SYS.INVENTORY (390×844)</title>
+  <title>SYS.INVENTORY</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,17 +26,12 @@
 
     html, body {
       width: 100%;
-      min-height: 100vh;
-      background-color: #030304;
+      min-height: 100dvh;
+      background-color: var(--bg-base);
       background-image: radial-gradient(circle at 50% 25%, #16161d 0%, #050507 65%, #020203 100%);
       color: var(--text-main);
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 20px 12px;
       overflow-x: hidden;
     }
 
@@ -44,90 +39,14 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* 스마트폰 외곽 프레임 (내부 뷰포트 정확히 390x844) */
-    .phone-frame {
-      position: relative;
-      width: 414px;
-      height: 868px;
-      padding: 12px;
-      border-radius: 52px;
-      background: linear-gradient(145deg, #2b2b33 0%, #141418 45%, #23232a 100%);
-      box-shadow:
-        0 0 0 1px rgba(255, 255, 255, 0.14),
-        0 30px 90px rgba(0, 0, 0, 0.85),
-        inset 0 2px 4px rgba(255, 255, 255, 0.12);
-      display: flex;
-      flex-direction: column;
-      flex-shrink: 0;
-    }
-
-    /* 실제 모바일 화면 영역 (390x844) */
+    /* 접속 화면 전체 영역 */
     .phone-screen {
       position: relative;
-      width: 390px;
-      height: 844px;
-      border-radius: 40px;
+      width: 100%;
+      min-height: 100dvh;
       background-color: var(--bg-base);
-      overflow: hidden;
       display: flex;
       flex-direction: column;
-      border: 1px solid #000;
-    }
-
-    /* 상단 상태 바 & 노치 */
-    .phone-statusbar {
-      position: relative;
-      z-index: 60;
-      height: 44px;
-      padding: 0 26px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      font-weight: 500;
-      color: #e4e4e7;
-      background: rgba(8, 8, 10, 0.94);
-      flex-shrink: 0;
-      user-select: none;
-    }
-
-    .phone-notch {
-      position: absolute;
-      top: 9px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 116px;
-      height: 26px;
-      background: #000;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      padding-right: 12px;
-      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    }
-
-    .phone-camera-lens {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 35%, #2e3f5b 0%, #09090b 70%);
-      border: 1px solid #1f1f24;
-    }
-
-    /* 하단 홈 인디케이터 */
-    .phone-home-indicator {
-      position: absolute;
-      bottom: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 132px;
-      height: 4px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.32);
-      z-index: 65;
-      pointer-events: none;
     }
 
     /* 내부 스크롤 영역 */
@@ -135,6 +54,7 @@
       position: relative;
       flex: 1;
       width: 100%;
+      min-height: 100dvh;
       overflow-y: auto;
       overflow-x: hidden;
       background-color: var(--bg-base);
@@ -151,7 +71,7 @@
     /* 필름 그레인 노이즈 오버레이 */
     .bg-noise {
       pointer-events: none;
-      position: absolute;
+      position: fixed;
       inset: 0;
       z-index: 5;
       opacity: 0.035;
@@ -204,7 +124,7 @@
 
     .bag-image {
       width: 280px;
-      max-width: 82%;
+      max-width: 82vw;
       height: auto;
       display: block;
       mix-blend-mode: screen;
@@ -216,7 +136,9 @@
       display: flex;
       flex-direction: column;
       width: 100%;
-      padding: 20px 22px 84px;
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 20px 22px 96px;
     }
 
     .item-row {
@@ -303,8 +225,8 @@
 
     /* 플로팅 + 소지품 추가 버튼 (청소 모드 전용) */
     .floating-add-btn {
-      position: absolute;
-      bottom: 26px;
+      position: fixed;
+      bottom: max(24px, env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
       z-index: 45;
@@ -327,9 +249,9 @@
       transform: translateX(-50%) scale(1.04);
     }
 
-    /* 모바일 프레임 내부 전용 모달 오버레이 */
+    /* 화면 전체 모달 오버레이 */
     .modal-backdrop {
-      position: absolute;
+      position: fixed;
       inset: 0;
       opacity: 0;
       pointer-events: none;
@@ -367,6 +289,7 @@
     /* Box 2: 독립된 하단 텍스트 박스 */
     .standalone-text-box {
       position: relative;
+      max-width: 480px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
     }
 
@@ -399,290 +322,232 @@
       animation: shake 0.35s ease;
       border-color: #ef4444 !important;
     }
-
-    /* 작은 데스크톱 화면에서도 프레임 전체가 잘리지 않도록 스케일 조정 */
-    @media (max-height: 920px) {
-      .phone-frame {
-        transform: scale(0.88);
-        transform-origin: center center;
-        margin: -50px 0;
-      }
-    }
-
-    @media (max-height: 760px) {
-      .phone-frame {
-        transform: scale(0.76);
-        transform-origin: center center;
-        margin: -100px 0;
-      }
-    }
-
-    @media (max-width: 440px) {
-      .phone-frame {
-        transform: scale(0.88);
-        transform-origin: top center;
-        margin-bottom: -80px;
-      }
-    }
   </style>
 </head>
 <body>
-  <!-- 외부 프리뷰 라벨 -->
-  <div class="mb-3 flex items-center gap-2 font-mono-tech text-[11px] tracking-[0.18em] text-[#71717a] uppercase">
-    <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#3f3f46]"></span>
-    <span>MOBILE VIEWPORT // 390 × 844</span>
-  </div>
+  <div class="phone-screen">
+    <!-- 실제 웹앱 뷰포트 -->
+    <div id="app-viewport" class="app-viewport">
+      <div class="bg-noise"></div>
 
-  <!-- 스마트폰 외곽 프레임 -->
-  <div class="phone-frame">
-    <div class="phone-screen">
-      <!-- 상단 상태 바 & 노치 -->
-      <div class="phone-statusbar">
-        <span id="status-time">21:09</span>
-        <div class="phone-notch">
-          <div class="phone-camera-lens"></div>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
-            <rect x="0" y="6" width="2" height="4" fill="#e4e4e7"/>
-            <rect x="3.5" y="4" width="2" height="6" fill="#e4e4e7"/>
-            <rect x="7" y="2" width="2" height="8" fill="#e4e4e7"/>
-            <rect x="10.5" y="0" width="2" height="10" fill="#e4e4e7"/>
-          </svg>
-          <svg width="20" height="10" viewBox="0 0 20 10" fill="none">
-            <rect x="0.5" y="0.5" width="16" height="9" rx="2" stroke="#e4e4e7" stroke-opacity="0.7"/>
-            <rect x="2" y="2" width="11.5" height="6" rx="1" fill="#e4e4e7"/>
-            <rect x="17.5" y="3" width="1.5" height="4" rx="0.5" fill="#e4e4e7" fill-opacity="0.7"/>
-          </svg>
-        </div>
-      </div>
-
-      <!-- 실제 모바일 웹앱 뷰포트 -->
-      <div id="app-viewport" class="app-viewport">
-        <div class="bg-noise"></div>
-
-        <!-- 상단 고정 헤더 -->
-        <header class="sticky top-0 left-0 right-0 z-40 h-13 py-3 flex items-center justify-between px-4 border-b border-[#1c1c20] bg-[#08080a]/85 backdrop-blur-sm">
-          <div class="flex items-center gap-2.5">
-            <!-- 소지품 뷰에서만 노출되는 최소 뒤로가기 버튼 -->
-            <button
-              id="back-to-bag-btn"
-              type="button"
-              aria-label="가방으로 돌아가기"
-              class="hidden font-mono-tech text-xs px-2 py-0.5 border border-[#2a2a30] text-[#a1a1aa] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
-            >
-              ←
-            </button>
-            <span class="inline-block w-1.5 h-1.5 bg-[#e8e8ec]"></span>
-            <span class="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[#e8e8ec]">
-              SYS.INVENTORY
-            </span>
-          </div>
-
-          <!-- 우측 반투명 컨텍스트 버튼 (랜딩: 가방 변경하기 / 소지품: 가방 청소하기) -->
-          <div class="flex items-center gap-2">
-            <button id="change-bag-btn" type="button" class="ghost-btn">
-              가방 변경하기
-            </button>
-            <input id="bag-file-input" type="file" accept="image/*" class="hidden" />
-
-            <button id="clean-bag-btn" type="button" class="ghost-btn hidden">
-              가방 청소하기
-            </button>
-            <button id="clean-done-btn" type="button" class="hidden font-mono-tech text-[11px] px-2.5 py-1 border border-[#e8e8ec] bg-[#e8e8ec] text-[#08080a] font-medium cursor-pointer">
-              완료
-            </button>
-          </div>
-        </header>
-
-        <!-- VIEW 1: 가방 랜딩 뷰 -->
-        <section id="bag-view" class="min-h-[700px] w-full flex flex-col items-center justify-center px-4 relative z-10">
-          <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
-            <div class="w-px h-full bg-[#2b2b30]"></div>
-          </div>
-          <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
-            <div class="h-px w-full bg-[#2b2b30]"></div>
-          </div>
-
-          <button id="bag-trigger" type="button" aria-label="가방 열기" class="bag-trigger">
-            <img id="bag-image" src="" alt="메신저백" class="bag-image" />
-          </button>
-
-          <div class="mt-12 flex flex-col items-center gap-1 pointer-events-none text-center">
-            <p class="font-mono-tech text-[10px] tracking-[0.2em] text-[#71717a] uppercase">
-              TAP THE BAG TO OPEN
-            </p>
-            <p class="text-xs text-[#52525b]">
-              가방을 터치하면 내부 소지품이 쏟아집니다
-            </p>
-          </div>
-        </section>
-
-        <!-- VIEW 2: 소지품 뷰 (1열 교차 지그재그: 우 -> 좌 -> 우 -> 좌) -->
-        <section id="items-view" class="hidden w-full relative z-10">
-          <div id="scattered-list" class="scattered-list"></div>
-        </section>
-      </div>
-
-      <!-- 플로팅 + 소지품 추가 버튼 (청소 모드 전용) -->
-      <button id="floating-add-btn" type="button" class="floating-add-btn hidden">
-        + 소지품 추가
-      </button>
-
-      <!-- 소지품 상세 모달: 완전히 분리된 두 개의 박스 (Box 1: 이미지 / Box 2: 텍스트 or 레트로 상태창) -->
-      <div
-        id="item-modal"
-        class="modal-backdrop z-50 flex flex-col items-center justify-center p-4 pt-12 pb-8 bg-black/82 overflow-y-auto"
-        role="dialog"
-        aria-modal="true"
-      >
-        <div id="modal-boxes-wrap" class="w-full flex flex-col items-center gap-4 my-auto">
-          <!-- BOX 1 (상단): 독립된 확대 이미지 박스 -->
+      <!-- 상단 고정 헤더 -->
+      <header class="sticky top-0 left-0 right-0 z-40 h-13 py-3 flex items-center justify-between px-4 border-b border-[#1c1c20] bg-[#08080a]/85 backdrop-blur-sm">
+        <div class="flex items-center gap-2.5">
+          <!-- 소지품 뷰에서만 노출되는 최소 뒤로가기 버튼 -->
           <button
-            id="modal-image-box"
+            id="back-to-bag-btn"
             type="button"
-            class="split-box standalone-image-box w-48 h-48 shrink-0 bg-[#0e0e12]/95 border border-[#34343a] p-6 flex items-center justify-center outline-none"
+            aria-label="가방으로 돌아가기"
+            class="hidden font-mono-tech text-xs px-2 py-0.5 border border-[#2a2a30] text-[#a1a1aa] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
           >
-            <img id="modal-item-img" src="" alt="소지품" class="w-full h-full object-contain pointer-events-none" />
-            <span
-              id="modal-image-edit-badge"
-              class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 font-mono-tech text-[10px] px-2.5 py-0.5 bg-black/85 border border-[#52525b] text-[#e4e4e7] whitespace-nowrap"
-            >
-              이미지 변경
-            </span>
+            ←
           </button>
-          <input id="modal-image-file-input" type="file" accept="image/*" class="hidden" />
+          <span class="inline-block w-1.5 h-1.5 bg-[#e8e8ec]"></span>
+          <span class="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[#e8e8ec]">
+            SYS.INVENTORY
+          </span>
+        </div>
 
-          <!-- BOX 2 (하단): 독립된 텍스트 박스 -->
-          <div
-            id="modal-text-box"
-            class="split-box standalone-text-box w-full bg-[#0e0e12]/95 border border-[#34343a] p-5 flex flex-col justify-between min-h-[200px]"
+        <!-- 우측 반투명 컨텍스트 버튼 (랜딩: 가방 변경하기 / 소지품: 가방 청소하기) -->
+        <div class="flex items-center gap-2">
+          <button id="change-bag-btn" type="button" class="ghost-btn">
+            가방 변경하기
+          </button>
+          <input id="bag-file-input" type="file" accept="image/*" class="hidden" />
+
+          <button id="clean-bag-btn" type="button" class="ghost-btn hidden">
+            가방 청소하기
+          </button>
+          <button id="clean-done-btn" type="button" class="hidden font-mono-tech text-[11px] px-2.5 py-1 border border-[#e8e8ec] bg-[#e8e8ec] text-[#08080a] font-medium cursor-pointer">
+            완료
+          </button>
+        </div>
+      </header>
+
+      <!-- VIEW 1: 가방 랜딩 뷰 -->
+      <section id="bag-view" class="min-h-[calc(100dvh-56px)] w-full flex flex-col items-center justify-center px-4 relative z-10">
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
+          <div class="w-px h-full bg-[#2b2b30]"></div>
+        </div>
+        <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
+          <div class="h-px w-full bg-[#2b2b30]"></div>
+        </div>
+
+        <button id="bag-trigger" type="button" aria-label="가방 열기" class="bag-trigger">
+          <img id="bag-image" src="" alt="메신저백" class="bag-image" />
+        </button>
+
+        <div class="mt-12 flex flex-col items-center gap-1 pointer-events-none text-center">
+          <p class="font-mono-tech text-[10px] tracking-[0.2em] text-[#71717a] uppercase">
+            TAP THE BAG TO OPEN
+          </p>
+          <p class="text-xs text-[#52525b]">
+            가방을 터치하면 내부 소지품이 쏟아집니다
+          </p>
+        </div>
+      </section>
+
+      <!-- VIEW 2: 소지품 뷰 (1열 교차 지그재그: 우 -> 좌 -> 우 -> 좌) -->
+      <section id="items-view" class="hidden w-full relative z-10">
+        <div id="scattered-list" class="scattered-list"></div>
+      </section>
+    </div>
+
+    <!-- 플로팅 + 소지품 추가 버튼 (청소 모드 전용) -->
+    <button id="floating-add-btn" type="button" class="floating-add-btn hidden">
+      + 소지품 추가
+    </button>
+
+    <!-- 소지품 상세 모달: 완전히 분리된 두 개의 박스 (Box 1: 이미지 / Box 2: 텍스트 or 레트로 상태창) -->
+    <div
+      id="item-modal"
+      class="modal-backdrop z-50 flex flex-col items-center justify-center p-4 pt-12 pb-8 bg-black/82 overflow-y-auto"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div id="modal-boxes-wrap" class="w-full flex flex-col items-center gap-4 my-auto">
+        <!-- BOX 1 (상단): 독립된 확대 이미지 박스 -->
+        <button
+          id="modal-image-box"
+          type="button"
+          class="split-box standalone-image-box w-48 h-48 shrink-0 bg-[#0e0e12]/95 border border-[#34343a] p-6 flex items-center justify-center outline-none"
+        >
+          <img id="modal-item-img" src="" alt="소지품" class="w-full h-full object-contain pointer-events-none" />
+          <span
+            id="modal-image-edit-badge"
+            class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 font-mono-tech text-[10px] px-2.5 py-0.5 bg-black/85 border border-[#52525b] text-[#e4e4e7] whitespace-nowrap"
           >
-            <button
-              id="modal-close-btn"
-              type="button"
-              aria-label="닫기"
-              class="absolute top-3.5 right-3.5 font-mono-tech text-xs w-7 h-7 flex items-center justify-center border border-[#2a2a30] text-[#71717a] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
-            >
-              X
-            </button>
+            이미지 변경
+          </span>
+        </button>
+        <input id="modal-image-file-input" type="file" accept="image/*" class="hidden" />
 
-            <!-- 보기 모드 A: 서사가 있는 일반 소지품 -->
-            <div id="modal-view-section" class="flex flex-col justify-between pr-5">
-              <div>
-                <p id="modal-id-text" class="font-mono-tech text-[10px] text-[#71717a] tracking-wider uppercase mb-1">
-                  ITEM_01
-                </p>
-                <h2 id="modal-name-text" class="text-lg font-semibold text-white tracking-tight mb-3">
-                  소지품 이름
-                </h2>
-                <div class="border-t border-[#222226] pt-3">
-                  <p id="modal-narrative-text" class="text-[13px] text-[#d4d4d8] leading-relaxed whitespace-pre-line">
-                    서사 텍스트
-                  </p>
-                </div>
-              </div>
+        <!-- BOX 2 (하단): 독립된 텍스트 박스 -->
+        <div
+          id="modal-text-box"
+          class="split-box standalone-text-box w-full bg-[#0e0e12]/95 border border-[#34343a] p-5 flex flex-col justify-between min-h-[200px]"
+        >
+          <button
+            id="modal-close-btn"
+            type="button"
+            aria-label="닫기"
+            class="absolute top-3.5 right-3.5 font-mono-tech text-xs w-7 h-7 flex items-center justify-center border border-[#2a2a30] text-[#71717a] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
+          >
+            X
+          </button>
 
-              <div class="mt-6 pt-2.5 border-t border-[#1e1e22] flex items-center justify-between gap-2 font-mono-tech text-[10px] text-[#71717a]">
-                <span id="modal-status-left">상태: 보관 중</span>
-                <span id="modal-status-right">기억 단편</span>
-              </div>
-            </div>
-
-            <!-- 보기 모드 B: 서사가 비어 있는 이미지 전용 소지품 (레트로 게임 상태창) -->
-            <div id="modal-retro-section" class="hidden flex flex-col items-center justify-center py-10 px-2 text-center">
-              <p class="font-mono-tech text-[13px] text-[#f4f4f5] leading-relaxed">
-                아직 별 내용은 없는 듯하다.... 다른 걸 확인하자.<span class="blink-cursor ml-1">_</span>
+          <!-- 보기 모드 A: 서사가 있는 일반 소지품 -->
+          <div id="modal-view-section" class="flex flex-col justify-between pr-5">
+            <div>
+              <p id="modal-id-text" class="font-mono-tech text-[10px] text-[#71717a] tracking-wider uppercase mb-1">
+                ITEM_01
               </p>
+              <h2 id="modal-name-text" class="text-lg font-semibold text-white tracking-tight mb-3">
+                소지품 이름
+              </h2>
+              <div class="border-t border-[#222226] pt-3">
+                <p id="modal-narrative-text" class="text-[13px] text-[#d4d4d8] leading-relaxed whitespace-pre-line">
+                  서사 텍스트
+                </p>
+              </div>
             </div>
 
-            <!-- 수정 모드: 전체 필드 인라인 편집 -->
-            <div id="modal-edit-section" class="hidden flex flex-col gap-2.5 w-full pt-5">
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">ID</label>
-                  <input
-                    id="edit-id-input"
-                    type="text"
-                    class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
-                  />
-                </div>
-                <div>
-                  <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">이름</label>
-                  <input
-                    id="edit-name-input"
-                    type="text"
-                    class="w-full bg-[#08080a] border border-[#3a3a42] text-xs text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
-                  />
-                </div>
-              </div>
+            <div class="mt-6 pt-2.5 border-t border-[#1e1e22] flex items-center justify-between gap-2 font-mono-tech text-[10px] text-[#71717a]">
+              <span id="modal-status-left">상태: 보관 중</span>
+              <span id="modal-status-right">기억 단편</span>
+            </div>
+          </div>
 
+          <!-- 보기 모드 B: 서사가 비어 있는 이미지 전용 소지품 (레트로 게임 상태창) -->
+          <div id="modal-retro-section" class="hidden flex flex-col items-center justify-center py-10 px-2 text-center">
+            <p class="font-mono-tech text-[13px] text-[#f4f4f5] leading-relaxed">
+              아직 별 내용은 없는 듯하다.... 다른 걸 확인하자.<span class="blink-cursor ml-1">_</span>
+            </p>
+          </div>
+
+          <!-- 수정 모드: 전체 필드 인라인 편집 -->
+          <div id="modal-edit-section" class="hidden flex flex-col gap-2.5 w-full pt-5">
+            <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">관계성 / 서사</label>
-                <textarea
-                  id="edit-narrative-input"
-                  rows="4"
-                  class="w-full bg-[#08080a] border border-[#3a3a42] text-xs text-[#e8e8ec] p-2 leading-relaxed focus:outline-none focus:border-[#e8e8ec] resize-none"
-                ></textarea>
+                <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">ID</label>
+                <input
+                  id="edit-id-input"
+                  type="text"
+                  class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
+                />
               </div>
+              <div>
+                <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">이름</label>
+                <input
+                  id="edit-name-input"
+                  type="text"
+                  class="w-full bg-[#08080a] border border-[#3a3a42] text-xs text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
+                />
+              </div>
+            </div>
 
-              <div class="grid grid-cols-2 gap-2">
-                <div>
-                  <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">하단 상태 (좌)</label>
-                  <input
-                    id="edit-status-left-input"
-                    type="text"
-                    class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
-                  />
-                </div>
-                <div>
-                  <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">하단 상태 (우)</label>
-                  <input
-                    id="edit-status-right-input"
-                    type="text"
-                    class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
-                  />
-                </div>
-              </div>
+            <div>
+              <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">관계성 / 서사</label>
+              <textarea
+                id="edit-narrative-input"
+                rows="4"
+                class="w-full bg-[#08080a] border border-[#3a3a42] text-xs text-[#e8e8ec] p-2 leading-relaxed focus:outline-none focus:border-[#e8e8ec] resize-none"
+              ></textarea>
+            </div>
 
-              <div class="flex items-center justify-end gap-2 pt-1">
-                <button
-                  id="edit-cancel-btn"
-                  type="button"
-                  class="font-mono-tech text-xs px-3 py-1.5 border border-[#34343a] text-[#a1a1aa] cursor-pointer"
-                >
-                  취소
-                </button>
-                <button
-                  id="edit-save-btn"
-                  type="button"
-                  class="font-mono-tech text-xs px-3.5 py-1.5 border border-[#e8e8ec] bg-[#e8e8ec] text-[#08080a] font-medium cursor-pointer"
-                >
-                  저장
-                </button>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">하단 상태 (좌)</label>
+                <input
+                  id="edit-status-left-input"
+                  type="text"
+                  class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
+                />
               </div>
+              <div>
+                <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">하단 상태 (우)</label>
+                <input
+                  id="edit-status-right-input"
+                  type="text"
+                  class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
+                />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-end gap-2 pt-1">
+              <button
+                id="edit-cancel-btn"
+                type="button"
+                class="font-mono-tech text-xs px-3 py-1.5 border border-[#34343a] text-[#a1a1aa] cursor-pointer"
+              >
+                취소
+              </button>
+              <button
+                id="edit-save-btn"
+                type="button"
+                class="font-mono-tech text-xs px-3.5 py-1.5 border border-[#e8e8ec] bg-[#e8e8ec] text-[#08080a] font-medium cursor-pointer"
+              >
+                저장
+              </button>
             </div>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- 무텍스트 비밀번호 인증 모달 (오직 <input type="password"> 하나만 존재) -->
-      <div
-        id="auth-modal"
-        class="modal-backdrop z-[70] flex items-center justify-center p-4 bg-black/78"
-        role="dialog"
-        aria-modal="true"
-      >
-        <input
-          id="auth-password-input"
-          type="password"
-          autocomplete="off"
-          class="w-52 bg-[#0e0e11] border border-[#3f3f46] text-[#e8e8ec] text-center font-mono-tech text-sm tracking-[0.2em] px-4 py-2.5 focus:outline-none focus:border-[#e8e8ec]"
-        />
-      </div>
-
-      <!-- 하단 홈 인디케이터 -->
-      <div class="phone-home-indicator"></div>
+    <!-- 무텍스트 비밀번호 인증 모달 (오직 <input type="password"> 하나만 존재) -->
+    <div
+      id="auth-modal"
+      class="modal-backdrop z-[70] flex items-center justify-center p-4 bg-black/78"
+      role="dialog"
+      aria-modal="true"
+    >
+      <input
+        id="auth-password-input"
+        type="password"
+        autocomplete="off"
+        class="w-52 bg-[#0e0e11] border border-[#3f3f46] text-[#e8e8ec] text-center font-mono-tech text-sm tracking-[0.2em] px-4 py-2.5 focus:outline-none focus:border-[#e8e8ec]"
+      />
     </div>
   </div>
 
@@ -714,15 +579,6 @@
         console.error("Password verification failed:", e);
         return false;
       }
-    }
-
-    function updateStatusClock() {
-      const el = document.getElementById("status-time");
-      if (!el) return;
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, "0");
-      const mm = String(now.getMinutes()).padStart(2, "0");
-      el.textContent = hh + ":" + mm;
     }
 
     const FIREBASE_DB_URL = "https://inbag-9fc76-default-rtdb.firebaseio.com";
@@ -1334,8 +1190,6 @@
     });
 
     // 초기화
-    updateStatusClock();
-    setInterval(updateStatusClock, 30000);
     loadBagImage();
     loadItems();
     setInterval(function () {
