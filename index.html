@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MOBILE PREVIEW // SYS.INVENTORY (390×844)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #08080a;
+      --border-dim: #26262a;
+      --border-bright: #d4d4d8;
+      --text-main: #e8e8ec;
+      --text-muted: #71717a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100vh;
+      background-color: #030304;
+      background-image: radial-gradient(circle at 50% 25%, #16161d 0%, #050507 65%, #020203 100%);
+      color: var(--text-main);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+      overflow-x: hidden;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 스마트폰 외곽 프레임 (내부 뷰포트 정확히 390x844) */
+    .phone-frame {
+      position: relative;
+      width: 414px;
+      height: 868px;
+      padding: 12px;
+      border-radius: 52px;
+      background: linear-gradient(145deg, #2b2b33 0%, #141418 45%, #23232a 100%);
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 30px 90px rgba(0, 0, 0, 0.85),
+        inset 0 2px 4px rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    /* 실제 모바일 화면 영역 (390x844) */
+    .phone-screen {
+      position: relative;
+      width: 390px;
+      height: 844px;
+      border-radius: 40px;
+      background-color: var(--bg-base);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #000;
+    }
+
+    /* 상단 상태 바 & 노치 */
+    .phone-statusbar {
+      position: relative;
+      z-index: 60;
+      height: 44px;
+      padding: 0 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 500;
+      color: #e4e4e7;
+      background: rgba(8, 8, 10, 0.94);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .phone-notch {
+      position: absolute;
+      top: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 116px;
+      height: 26px;
+      background: #000;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 12px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .phone-camera-lens {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2e3f5b 0%, #09090b 70%);
+      border: 1px solid #1f1f24;
+    }
+
+    /* 하단 홈 인디케이터 */
+    .phone-home-indicator {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.32);
+      z-index: 65;
+      pointer-events: none;
+    }
+
+    /* 내부 스크롤 영역 */
+    .app-viewport {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background-color: var(--bg-base);
+      background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+      background-size: 24px 24px;
+      scrollbar-width: none;
+      scroll-behavior: smooth;
+    }
+
+    .app-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 필름 그레인 노이즈 오버레이 */
+    .bg-noise {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* 상단 반투명 유틸 버튼 */
+    .ghost-btn {
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 11px;
+      padding: 5px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #d4d4d8;
+      background: rgba(18, 18, 22, 0.45);
+      opacity: 0.45;
+      cursor: pointer;
+      transition: opacity 0.25s ease, border-color 0.25s ease, background-color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .ghost-btn:hover,
+    .ghost-btn:active {
+      opacity: 0.95;
+      border-color: rgba(255, 255, 255, 0.55);
+      background: rgba(28, 28, 34, 0.85);
+    }
+
+    /* 첫 페이지: 중앙 가방 버튼 */
+    .bag-trigger {
+      position: relative;
+      z-index: 20;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      outline: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .bag-trigger:hover {
+      transform: scale(1.05) rotate(-1.5deg);
+    }
+
+    .bag-trigger:active {
+      transform: scale(0.95) rotate(1deg);
+    }
+
+    .bag-image {
+      width: 280px;
+      max-width: 82%;
+      height: auto;
+      display: block;
+      mix-blend-mode: screen;
+      image-rendering: -webkit-optimize-contrast;
+    }
+
+    /* 소지품 뷰: 1열 교차 지그재그 (우 -> 좌 -> 우 -> 좌...) */
+    .scattered-list {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      padding: 20px 22px 84px;
+    }
+
+    .item-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-height: 146px;
+      margin-top: -14px; /* 자연스러운 겹침/흩뿌림으로 과도한 공백 제거 */
+    }
+
+    .item-row:first-child {
+      margin-top: 4px;
+    }
+
+    .item-row.align-right {
+      justify-content: flex-end;
+      padding-right: 4px;
+    }
+
+    .item-row.align-left {
+      justify-content: flex-start;
+      padding-left: 4px;
+    }
+
+    .item-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(14, 14, 18, 0.92);
+      border: 1px solid var(--border-dim);
+      cursor: pointer;
+      outline: none;
+      overflow: hidden;
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translate(var(--ox, 0px), var(--oy, 0px)) rotate(var(--rot, 0deg));
+    }
+
+    .item-card:hover,
+    .item-card:active {
+      border-color: var(--border-bright);
+      background: rgba(24, 24, 30, 0.98);
+      z-index: 25;
+      transform: translate(var(--ox, 0px), calc(var(--oy, 0px) - 4px)) rotate(0deg) scale(1.05);
+    }
+
+    .item-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* 청소 모드 삭제 버튼 */
+    .item-delete-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      z-index: 35;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #141418;
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .item-delete-btn:hover,
+    .item-delete-btn:active {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    /* 플로팅 + 소지품 추가 버튼 (청소 모드 전용) */
+    .floating-add-btn {
+      position: absolute;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 45;
+      font-family: 'JetBrains Mono', 'Pretendard', monospace;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 10px 20px;
+      background: #e8e8ec;
+      color: #08080a;
+      border: 1px solid #fff;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .floating-add-btn:hover,
+    .floating-add-btn:active {
+      background: #fff;
+      transform: translateX(-50%) scale(1.04);
+    }
+
+    /* 모바일 프레임 내부 전용 모달 오버레이 */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .split-box {
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease;
+    }
+
+    .modal-backdrop.open .split-box {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Box 1: 독립된 상단 이미지 박스 */
+    .standalone-image-box {
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+    }
+
+    .standalone-image-box.editing-active {
+      border-style: dashed;
+      border-color: #e4e4e7;
+    }
+
+    /* Box 2: 독립된 하단 텍스트 박스 */
+    .standalone-text-box {
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+    }
+
+    /* 레트로 게임 상태창 스타일 */
+    .retro-box {
+      border: 2px solid #e4e4e7;
+      box-shadow: 0 0 0 3px #09090b, 0 0 0 5px #3f3f46, 0 20px 50px rgba(0, 0, 0, 0.75);
+      background: rgba(9, 9, 12, 0.96);
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .blink-cursor {
+      display: inline-block;
+      animation: blinkCursor 1s steps(1) infinite;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+      border-color: #ef4444 !important;
+    }
+
+    /* 작은 데스크톱 화면에서도 프레임 전체가 잘리지 않도록 스케일 조정 */
+    @media (max-height: 920px) {
+      .phone-frame {
+        transform: scale(0.88);
+        transform-origin: center center;
+        margin: -50px 0;
+      }
+    }
+
+    @media (max-height: 760px) {
+      .phone-frame {
+        transform: scale(0.76);
+        transform-origin: center center;
+        margin: -100px 0;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .phone-frame {
+        transform: scale(0.88);
+        transform-origin: top center;
+        margin-bottom: -80px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 외부 프리뷰 라벨 -->
+  <div class="mb-3 flex items-center gap-2 font-mono-tech text-[11px] tracking-[0.18em] text-[#71717a] uppercase">
+    <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#3f3f46]"></span>
+    <span>MOBILE VIEWPORT // 390 × 844</span>
+  </div>
+
+  <!-- 스마트폰 외곽 프레임 -->
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <!-- 상단 상태 바 & 노치 -->
+      <div class="phone-statusbar">
+        <span id="status-time">21:09</span>
+        <div class="phone-notch">
+          <div class="phone-camera-lens"></div>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <svg width="13" height="10" viewBox="0 0 13 10" fill="none">
+            <rect x="0" y="6" width="2" height="4" fill="#e4e4e7"/>
+            <rect x="3.5" y="4" width="2" height="6" fill="#e4e4e7"/>
+            <rect x="7" y="2" width="2" height="8" fill="#e4e4e7"/>
+            <rect x="10.5" y="0" width="2" height="10" fill="#e4e4e7"/>
+          </svg>
+          <svg width="20" height="10" viewBox="0 0 20 10" fill="none">
+            <rect x="0.5" y="0.5" width="16" height="9" rx="2" stroke="#e4e4e7" stroke-opacity="0.7"/>
+            <rect x="2" y="2" width="11.5" height="6" rx="1" fill="#e4e4e7"/>
+            <rect x="17.5" y="3" width="1.5" height="4" rx="0.5" fill="#e4e4e7" fill-opacity="0.7"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 실제 모바일 웹앱 뷰포트 -->
+      <div id="app-viewport" class="app-viewport">
+        <div class="bg-noise"></div>
+
+        <!-- 상단 고정 헤더 -->
+        <header class="sticky top-0 left-0 right-0 z-40 h-13 py-3 flex items-center justify-between px-4 border-b border-[#1c1c20] bg-[#08080a]/85 backdrop-blur-sm">
+          <div class="flex items-center gap-2.5">
+            <!-- 소지품 뷰에서만 노출되는 최소 뒤로가기 버튼 -->
+            <button
+              id="back-to-bag-btn"
+              type="button"
+              aria-label="가방으로 돌아가기"
+              class="hidden font-mono-tech text-xs px-2 py-0.5 border border-[#2a2a30] text-[#a1a1aa] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
+            >
+              ←
+            </button>
+            <span class="inline-block w-1.5 h-1.5 bg-[#e8e8ec]"></span>
+            <span class="font-mono-tech text-[11px] tracking-[0.14em] uppercase text-[#e8e8ec]">
+              SYS.INVENTORY
+            </span>
+          </div>
+
+          <!-- 우측 반투명 컨텍스트 버튼 (랜딩: 가방 변경하기 / 소지품: 가방 청소하기) -->
+          <div class="flex items-center gap-2">
+            <button id="change-bag-btn" type="button" class="ghost-btn">
+              가방 변경하기
+            </button>
+            <input id="bag-file-input" type="file" accept="image/*" class="hidden" />
+
+            <button id="clean-bag-btn" type="button" class="ghost-btn hidden">
+              가방 청소하기
+            </button>
+            <button id="clean-done-btn" type="button" class="hidden font-mono-tech text-[11px] px-2.5 py-1 border border-[#e8e8ec] bg-[#e8e8ec] text-[#08080a] font-medium cursor-pointer">
+              완료
+            </button>
+          </div>
+        </header>
+
+        <!-- VIEW 1: 가방 랜딩 뷰 -->
+        <section id="bag-view" class="min-h-[700px] w-full flex flex-col items-center justify-center px-4 relative z-10">
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
+            <div class="w-px h-full bg-[#2b2b30]"></div>
+          </div>
+          <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
+            <div class="h-px w-full bg-[#2b2b30]"></div>
+          </div>
+
+          <button id="bag-trigger" type="button" aria-label="가방 열기" class="bag-trigger">
+            <img id="bag-image" src="" alt="메신저백" class="bag-image" />
+          </button>
+
+          <div class="mt-12 flex flex-col items-center gap-1 pointer-events-none text-center">
+            <p class="font-mono-tech text-[10px] tracking-[0.2em] text-[#71717a] uppercase">
+              TAP THE BAG TO OPEN
+            </p>
+            <p class="text-xs text-[#52525b]">
+              가방을 터치하면 내부 소지품이 쏟아집니다
+            </p>
+          </div>
+        </section>
+
+        <!-- VIEW 2: 소지품 뷰 (1열 교차 지그재그: 우 -> 좌 -> 우 -> 좌) -->
+        <section id="items-view" class="hidden w-full relative z-10">
+          <div id="scattered-list" class="scattered-list"></div>
+        </section>
+      </div>
+
+      <!-- 플로팅 + 소지품 추가 버튼 (청소 모드 전용) -->
+      <button id="floating-add-btn" type="button" class="floating-add-btn hidden">
+        + 소지품 추가
+      </button>
+
+      <!-- 소지품 상세 모달: 완전히 분리된 두 개의 박스 (Box 1: 이미지 / Box 2: 텍스트 or 레트로 상태창) -->
+      <div
+        id="item-modal"
+        class="modal-backdrop z-50 flex flex-col items-center justify-center p-4 pt-12 pb-8 bg-black/82 overflow-y-auto"
+        role="dialog"
+        aria-modal="true"
+      >
+        <div id="modal-boxes-wrap" class="w-full flex flex-col items-center gap-4 my-auto">
+          <!-- BOX 1 (상단): 독립된 확대 이미지 박스 -->
+          <button
+            id="modal-image-box"
+            type="button"
+            class="split-box standalone-image-box w-48 h-48 shrink-0 bg-[#0e0e12]/95 border border-[#34343a] p-6 flex items-center justify-center outline-none"
+          >
+            <img id="modal-item-img" src="" alt="소지품" class="w-full h-full object-contain pointer-events-none" />
+            <span
+              id="modal-image-edit-badge"
+              class="hidden absolute bottom-2.5 left-1/2 -translate-x-1/2 font-mono-tech text-[10px] px-2.5 py-0.5 bg-black/85 border border-[#52525b] text-[#e4e4e7] whitespace-nowrap"
+            >
+              이미지 변경
+            </span>
+          </button>
+          <input id="modal-image-file-input" type="file" accept="image/*" class="hidden" />
+
+          <!-- BOX 2 (하단): 독립된 텍스트 박스 -->
+          <div
+            id="modal-text-box"
+            class="split-box standalone-text-box w-full bg-[#0e0e12]/95 border border-[#34343a] p-5 flex flex-col justify-between min-h-[200px]"
+          >
+            <button
+              id="modal-close-btn"
+              type="button"
+              aria-label="닫기"
+              class="absolute top-3.5 right-3.5 font-mono-tech text-xs w-7 h-7 flex items-center justify-center border border-[#2a2a30] text-[#71717a] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
+            >
+              X
+            </button>
+
+            <!-- 보기 모드 A: 서사가 있는 일반 소지품 -->
+            <div id="modal-view-section" class="flex flex-col justify-between pr-5">
+              <div>
+                <p id="modal-id-text" class="font-mono-tech text-[10px] text-[#71717a] tracking-wider uppercase mb-1">
+                  ITEM_01
+                </p>
+                <h2 id="modal-name-text" class="text-lg font-semibold text-white tracking-tight mb-3">
+                  소지품 이름
+                </h2>
+                <div class="border-t border-[#222226] pt-3">
+                  <p id="modal-narrative-text" class="text-[13px] text-[#d4d4d8] leading-relaxed whitespace-pre-line">
+                    서사 텍스트
+                  </p>
+                </div>
+              </div>
+
+              <div class="mt-6 pt-2.5 border-t border-[#1e1e22] flex items-center justify-between gap-2 font-mono-tech text-[10px] text-[#71717a]">
+                <span id="modal-status-left">상태: 보관 중</span>
+                <span id="modal-status-right">기억 단편</span>
+              </div>
+            </div>
+
+            <!-- 보기 모드 B: 서사가 비어 있는 이미지 전용 소지품 (레트로 게임 상태창) -->
+            <div id="modal-retro-section" class="hidden flex flex-col items-center justify-center py-10 px-2 text-center">
+              <p class="font-mono-tech text-[13px] text-[#f4f4f5] leading-relaxed">
+                아직 별 내용은 없는 듯하다.... 다른 걸 확인하자.<span class="blink-cursor ml-1">_</span>
+              </p>
+            </div>
+
+            <!-- 수정 모드: 전체 필드 인라인 편집 -->
+            <div id="modal-edit-section" class="hidden flex flex-col gap-2.5 w-full pt-5">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">ID</label>
+                  <input
+                    id="edit-id-input"
+                    type="text"
+                    class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
+                  />
+                </div>
+                <div>
+                  <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">이름</label>
+                  <input
+                    id="edit-name-input"
+                    type="text"
+                    class="w-full bg-[#08080a] border border-[#3a3a42] text-xs text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">관계성 / 서사</label>
+                <textarea
+                  id="edit-narrative-input"
+                  rows="4"
+                  class="w-full bg-[#08080a] border border-[#3a3a42] text-xs text-[#e8e8ec] p-2 leading-relaxed focus:outline-none focus:border-[#e8e8ec] resize-none"
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">하단 상태 (좌)</label>
+                  <input
+                    id="edit-status-left-input"
+                    type="text"
+                    class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
+                  />
+                </div>
+                <div>
+                  <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">하단 상태 (우)</label>
+                  <input
+                    id="edit-status-right-input"
+                    type="text"
+                    class="w-full bg-[#08080a] border border-[#3a3a42] text-xs font-mono-tech text-[#e8e8ec] px-2 py-1.5 focus:outline-none focus:border-[#e8e8ec]"
+                  />
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-1">
+                <button
+                  id="edit-cancel-btn"
+                  type="button"
+                  class="font-mono-tech text-xs px-3 py-1.5 border border-[#34343a] text-[#a1a1aa] cursor-pointer"
+                >
+                  취소
+                </button>
+                <button
+                  id="edit-save-btn"
+                  type="button"
+                  class="font-mono-tech text-xs px-3.5 py-1.5 border border-[#e8e8ec] bg-[#e8e8ec] text-[#08080a] font-medium cursor-pointer"
+                >
+                  저장
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 무텍스트 비밀번호 인증 모달 (오직 <input type="password"> 하나만 존재) -->
+      <div
+        id="auth-modal"
+        class="modal-backdrop z-[70] flex items-center justify-center p-4 bg-black/78"
+        role="dialog"
+        aria-modal="true"
+      >
+        <input
+          id="auth-password-input"
+          type="password"
+          autocomplete="off"
+          class="w-52 bg-[#0e0e11] border border-[#3f3f46] text-[#e8e8ec] text-center font-mono-tech text-sm tracking-[0.2em] px-4 py-2.5 focus:outline-none focus:border-[#e8e8ec]"
+        />
+      </div>
+
+      <!-- 하단 홈 인디케이터 -->
+      <div class="phone-home-indicator"></div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * [SHA-256 비밀번호 해시 검증]
+     * 비밀번호 '내가송은석이다'를 평문 대신 UTF-16 코드 포인트로 조합해 Web Crypto API SHA-256으로 검증합니다.
+     */
+    async function sha256Hex(text) {
+      const encoder = new TextEncoder();
+      const data = encoder.encode(text);
+      const hashBuffer = await crypto.subtle.digest("SHA-256", data);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    const _seedCodes = [45236, 44032, 49569, 51008, 49437, 51060, 45796];
+    let _cachedTargetHash = null;
+
+    async function verifyPassword(input) {
+      try {
+        if (!_cachedTargetHash) {
+          const ref = String.fromCharCode(..._seedCodes);
+          _cachedTargetHash = await sha256Hex(ref);
+        }
+        const inputHash = await sha256Hex(input);
+        return inputHash === _cachedTargetHash;
+      } catch (e) {
+        console.error("Password verification failed:", e);
+        return false;
+      }
+    }
+
+    function updateStatusClock() {
+      const el = document.getElementById("status-time");
+      if (!el) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mm = String(now.getMinutes()).padStart(2, "0");
+      el.textContent = hh + ":" + mm;
+    }
+
+    const FIREBASE_DB_URL = "https://inbag-9fc76-default-rtdb.firebaseio.com";
+    const FIREBASE_BAG_ENDPOINT = `${FIREBASE_DB_URL}/messenger_bag_mobile_img_v5.json`;
+    const FIREBASE_ITEMS_ENDPOINT = `${FIREBASE_DB_URL}/messenger_bag_mobile_items_v5.json`;
+
+    const STORAGE_BAG_KEY = "messenger_bag_mobile_img_v5";
+    const STORAGE_ITEMS_KEY = "messenger_bag_mobile_items_v5";
+
+    const DEFAULT_BAG_SVG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" fill="none">
+          <defs>
+            <pattern id="dither" width="4" height="4" patternUnits="userSpaceOnUse">
+              <rect x="0" y="0" width="2" height="2" fill="#e4e4e7" fill-opacity="0.88"/>
+              <rect x="2" y="2" width="2" height="2" fill="#a1a1aa" fill-opacity="0.55"/>
+            </pattern>
+          </defs>
+          <path d="M46 86 C20 118, 22 186, 56 206 C96 226, 228 220, 266 196 C296 176, 294 112, 268 84" stroke="#d4d4d8" stroke-width="10" stroke-linecap="round" stroke-dasharray="2 3"/>
+          <rect x="52" y="54" width="216" height="132" rx="14" fill="#18181b" stroke="#e4e4e7" stroke-width="3"/>
+          <path d="M48 64 L272 52 L262 128 L160 156 L58 134 Z" fill="url(#dither)" stroke="#f4f4f5" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="110" y="128" width="16" height="54" rx="3" fill="#09090b" stroke="#e4e4e7" stroke-width="2"/>
+          <rect x="194" y="124" width="16" height="54" rx="3" fill="#09090b" stroke="#e4e4e7" stroke-width="2"/>
+          <circle cx="118" cy="170" r="2.5" fill="#e4e4e7"/>
+          <circle cx="202" cy="166" r="2.5" fill="#e4e4e7"/>
+        </svg>`
+      );
+
+    function makeIconUri(innerSvg) {
+      return (
+        "data:image/svg+xml;utf8," +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#e4e4e7" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${innerSvg}</svg>`
+        )
+      );
+    }
+
+    const PLACEHOLDER_NEW_ICON = makeIconUri(
+      `<rect x="14" y="14" width="36" height="36" stroke-dasharray="4 4"/><path d="M32 23v18M23 32h18"/>`
+    );
+
+    // 기본 소지품 5개 (1열 지그재그: 우 -> 좌 -> 우 -> 좌 -> 우, 140px~160px 크기, 자연스러운 회전)
+    const DEFAULT_ITEMS = [
+      {
+        id: "ITEM_01",
+        name: "낡은 필름 카메라",
+        narrative: "언제 찍었는지 기억나지 않는 흑백 필름이 아직 절반쯤 남아 있다.\n마지막 프레임에는 비 오는 날의 짧은 문장 하나만 적힌 수첩이 함께 찍혀 있다고 한다.",
+        statusLeft: "상태: 보관 중",
+        statusRight: "35MM // 27 EXP",
+        image: makeIconUri(`<path d="M10 20h10l4-6h16l4 6h10v28H10z"/><circle cx="32" cy="34" r="9"/><circle cx="32" cy="34" r="3"/>`),
+        rotation: 8,
+        offsetX: -12,
+        offsetY: 4,
+        size: 152
+      },
+      {
+        id: "ITEM_02",
+        name: "유선 이어폰",
+        narrative: "케이블이 살짝 꼬여 있지만 왼쪽 유닛을 조금 꺾으면 여전히 선명한 소리가 난다.\n밤늦은 지하철이나 조용한 골목을 걸을 때 늘 꺼내 두는 물건.",
+        statusLeft: "상태: 사용 흔적 있음",
+        statusRight: "기억 단편",
+        image: makeIconUri(`<path d="M12 34v-4a20 20 0 0140 0v4"/><rect x="8" y="34" width="10" height="16" rx="2"/><rect x="46" y="34" width="10" height="16" rx="2"/>`),
+        rotation: -11,
+        offsetX: 14,
+        offsetY: -8,
+        size: 146
+      },
+      {
+        id: "ITEM_03",
+        name: "은색 열쇠꾸러미",
+        narrative: "고리에 묶인 열쇠 세 개. 어느 문에 맞는 것인지는 손끝의 감각으로만 구분할 수 있다.\n가장 작은 열쇠 하나는 아직 주인을 찾지 못한 채 매달려 있다.",
+        statusLeft: "상태: 잠금 해제용",
+        statusRight: "ACCESS KEY",
+        image: makeIconUri(`<circle cx="22" cy="32" r="10"/><path d="M32 32h22M44 32v8M50 32v6"/>`),
+        rotation: 13,
+        offsetX: -18,
+        offsetY: -4,
+        size: 158
+      },
+      {
+        id: "ITEM_04",
+        name: "금속 라이터",
+        narrative: "부싯돌이 거칠게 닳은 오래된 금속 라이터.\n쓸 일이 거의 없는데도 이상하게 가방에서 빼두면 어딘가 허전해져서 계속 챙기고 다닌다.",
+        statusLeft: "상태: 연료 부족",
+        statusRight: "UTILITY",
+        image: makeIconUri(`<rect x="19" y="26" width="26" height="28" rx="2"/><path d="M23 26v-8h18v8M32 6c4 4 5 8 0 12-5-4-4-8 0-12z"/>`),
+        rotation: -9,
+        offsetX: 10,
+        offsetY: -6,
+        size: 144
+      },
+      {
+        id: "ITEM_05",
+        name: "",
+        narrative: "",
+        statusLeft: "",
+        statusRight: "",
+        image: makeIconUri(`<rect x="10" y="16" width="44" height="32" rx="2"/><path d="M10 18l22 18 22-18"/>`),
+        rotation: 10,
+        offsetX: -8,
+        offsetY: -4,
+        size: 150
+      }
+    ];
+
+    // 상태 변수
+    let items = [];
+    let isCleanMode = false;
+    let activeItemIndex = null;
+    let pendingEditImageData = null;
+    let authPurpose = null; // "clean" | "editItem"
+
+    // DOM 참조
+    const appViewport = document.getElementById("app-viewport");
+    const bagView = document.getElementById("bag-view");
+    const itemsView = document.getElementById("items-view");
+    const bagTrigger = document.getElementById("bag-trigger");
+    const bagImage = document.getElementById("bag-image");
+    const backToBagBtn = document.getElementById("back-to-bag-btn");
+
+    const changeBagBtn = document.getElementById("change-bag-btn");
+    const bagFileInput = document.getElementById("bag-file-input");
+    const cleanBagBtn = document.getElementById("clean-bag-btn");
+    const cleanDoneBtn = document.getElementById("clean-done-btn");
+    const floatingAddBtn = document.getElementById("floating-add-btn");
+
+    const scatteredList = document.getElementById("scattered-list");
+
+    const itemModal = document.getElementById("item-modal");
+    const modalBoxesWrap = document.getElementById("modal-boxes-wrap");
+    const modalImageBox = document.getElementById("modal-image-box");
+    const modalItemImg = document.getElementById("modal-item-img");
+    const modalImageEditBadge = document.getElementById("modal-image-edit-badge");
+    const modalImageFileInput = document.getElementById("modal-image-file-input");
+
+    const modalTextBox = document.getElementById("modal-text-box");
+    const modalCloseBtn = document.getElementById("modal-close-btn");
+
+    const modalViewSection = document.getElementById("modal-view-section");
+    const modalIdText = document.getElementById("modal-id-text");
+    const modalNameText = document.getElementById("modal-name-text");
+    const modalNarrativeText = document.getElementById("modal-narrative-text");
+    const modalStatusLeft = document.getElementById("modal-status-left");
+    const modalStatusRight = document.getElementById("modal-status-right");
+
+    const modalRetroSection = document.getElementById("modal-retro-section");
+
+    const modalEditSection = document.getElementById("modal-edit-section");
+    const editIdInput = document.getElementById("edit-id-input");
+    const editNameInput = document.getElementById("edit-name-input");
+    const editNarrativeInput = document.getElementById("edit-narrative-input");
+    const editStatusLeftInput = document.getElementById("edit-status-left-input");
+    const editStatusRightInput = document.getElementById("edit-status-right-input");
+    const editCancelBtn = document.getElementById("edit-cancel-btn");
+    const editSaveBtn = document.getElementById("edit-save-btn");
+
+    const authModal = document.getElementById("auth-modal");
+    const authPasswordInput = document.getElementById("auth-password-input");
+
+    // -----------------------------------------
+    // 1. Firebase Realtime Database + localStorage 폴백 로드 / 저장
+    // -----------------------------------------
+    async function loadBagImage() {
+      try {
+        const res = await fetch(FIREBASE_BAG_ENDPOINT, { cache: "no-store" });
+        if (res.ok) {
+          const remote = await res.json();
+          if (typeof remote === "string" && remote.length > 0) {
+            bagImage.src = remote;
+            try { localStorage.setItem(STORAGE_BAG_KEY, remote); } catch (_) {}
+            return;
+          }
+        }
+      } catch (e) {
+        console.error("Firebase bag load failed:", e);
+      }
+
+      try {
+        const saved = localStorage.getItem(STORAGE_BAG_KEY);
+        if (saved) {
+          bagImage.src = saved;
+          return;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      bagImage.src = DEFAULT_BAG_SVG;
+    }
+
+    async function saveBagImage(dataUrl) {
+      try {
+        localStorage.setItem(STORAGE_BAG_KEY, dataUrl);
+      } catch (e) {
+        console.error(e);
+      }
+      try {
+        await fetch(FIREBASE_BAG_ENDPOINT, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(dataUrl)
+        });
+      } catch (e) {
+        console.error("Firebase bag save failed:", e);
+      }
+    }
+
+    async function loadItems() {
+      try {
+        const res = await fetch(FIREBASE_ITEMS_ENDPOINT, { cache: "no-store" });
+        if (res.ok) {
+          const remote = await res.json();
+          if (Array.isArray(remote)) {
+            items = remote;
+            try { localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items)); } catch (_) {}
+            if (!itemsView.classList.contains("hidden")) renderScatteredItems();
+            return;
+          }
+        }
+      } catch (e) {
+        console.error("Firebase items load failed:", e);
+      }
+
+      try {
+        const raw = localStorage.getItem(STORAGE_ITEMS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            items = parsed;
+            return;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      items = DEFAULT_ITEMS.map((item) => ({ ...item }));
+    }
+
+    async function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_ITEMS_KEY, JSON.stringify(items));
+      } catch (e) {
+        console.error(e);
+      }
+      try {
+        await fetch(FIREBASE_ITEMS_ENDPOINT, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(items)
+        });
+      } catch (e) {
+        console.error("Firebase items save failed:", e);
+      }
+    }
+
+    // -----------------------------------------
+    // 2. 뷰 전환 (가방 랜딩 뷰 <-> 소지품 뷰)
+    // -----------------------------------------
+    function showItemsView() {
+      bagView.classList.add("hidden");
+      itemsView.classList.remove("hidden");
+      backToBagBtn.classList.remove("hidden");
+      changeBagBtn.classList.add("hidden");
+
+      if (isCleanMode) {
+        cleanBagBtn.classList.add("hidden");
+        cleanDoneBtn.classList.remove("hidden");
+        floatingAddBtn.classList.remove("hidden");
+      } else {
+        cleanBagBtn.classList.remove("hidden");
+        cleanDoneBtn.classList.add("hidden");
+        floatingAddBtn.classList.add("hidden");
+      }
+
+      renderScatteredItems();
+      appViewport.scrollTop = 0;
+    }
+
+    function showBagView() {
+      isCleanMode = false;
+      itemsView.classList.add("hidden");
+      bagView.classList.remove("hidden");
+      backToBagBtn.classList.add("hidden");
+      cleanBagBtn.classList.add("hidden");
+      cleanDoneBtn.classList.add("hidden");
+      floatingAddBtn.classList.add("hidden");
+      changeBagBtn.classList.remove("hidden");
+      appViewport.scrollTop = 0;
+    }
+
+    bagTrigger.addEventListener("click", showItemsView);
+    backToBagBtn.addEventListener("click", showBagView);
+
+    // -----------------------------------------
+    // 3. 가방 이미지 변경 (랜딩 뷰 전용 - 즉시 파일 선택기 오픈)
+    // -----------------------------------------
+    changeBagBtn.addEventListener("click", function () {
+      bagFileInput.click();
+    });
+
+    bagFileInput.addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target.result;
+        if (typeof dataUrl === "string") {
+          bagImage.src = dataUrl;
+          saveBagImage(dataUrl);
+        }
+      };
+      reader.readAsDataURL(file);
+      bagFileInput.value = "";
+    });
+
+    // -----------------------------------------
+    // 4. 소지품 1열 교차 지그재그 렌더링 (우 -> 좌 -> 우 -> 좌...)
+    // -----------------------------------------
+    function renderScatteredItems() {
+      scatteredList.innerHTML = "";
+
+      items.forEach(function (item, index) {
+        const row = document.createElement("div");
+        const isRight = index % 2 === 0;
+        row.className = "item-row " + (isRight ? "align-right" : "align-left");
+
+        const rot = typeof item.rotation === "number" ? item.rotation : (isRight ? 1 : -1) * (6 + ((index * 5) % 9));
+        const ox = typeof item.offsetX === "number" ? item.offsetX : (isRight ? -10 : 10);
+        const oy = typeof item.offsetY === "number" ? item.offsetY : 0;
+        const sz = typeof item.size === "number" ? Math.max(140, Math.min(160, item.size)) : 150;
+
+        const cardWrap = document.createElement("div");
+        cardWrap.style.position = "relative";
+        cardWrap.style.transform = `translate(${ox}px, ${oy}px)`;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "item-card";
+        card.setAttribute("aria-label", item.name || "소지품");
+        card.style.width = sz + "px";
+        card.style.height = sz + "px";
+        card.style.setProperty("--rot", rot + "deg");
+        card.style.setProperty("--ox", "0px");
+        card.style.setProperty("--oy", "0px");
+
+        const img = document.createElement("img");
+        img.src = item.image || PLACEHOLDER_NEW_ICON;
+        img.alt = item.name || "소지품";
+        card.appendChild(img);
+
+        if (!isCleanMode) {
+          card.addEventListener("click", function () {
+            openSplitModal(index);
+          });
+        }
+
+        cardWrap.appendChild(card);
+
+        if (isCleanMode) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "item-delete-btn";
+          delBtn.textContent = "×";
+          delBtn.setAttribute("aria-label", "소지품 삭제");
+          delBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            items.splice(index, 1);
+            saveItems();
+            renderScatteredItems();
+          });
+          cardWrap.appendChild(delBtn);
+        }
+
+        row.appendChild(cardWrap);
+        scatteredList.appendChild(row);
+      });
+    }
+
+    // -----------------------------------------
+    // 5. 무텍스트 비밀번호 인증 모달 (SHA-256)
+    // -----------------------------------------
+    function openAuthModal(purpose) {
+      authPurpose = purpose;
+      authPasswordInput.value = "";
+      authPasswordInput.classList.remove("shake");
+      authModal.classList.add("open");
+      setTimeout(function () {
+        authPasswordInput.focus();
+      }, 40);
+    }
+
+    function closeAuthModal() {
+      authModal.classList.remove("open");
+      authPasswordInput.value = "";
+      authPasswordInput.classList.remove("shake");
+      authPurpose = null;
+    }
+
+    authPasswordInput.addEventListener("keydown", async function (e) {
+      if (e.key === "Enter") {
+        const ok = await verifyPassword(authPasswordInput.value);
+        if (ok) {
+          const target = authPurpose;
+          closeAuthModal();
+          if (target === "clean") {
+            enterCleanMode();
+          } else if (target === "editItem") {
+            enterModalEditMode();
+          }
+        } else {
+          authPasswordInput.value = "";
+          authPasswordInput.classList.remove("shake");
+          void authPasswordInput.offsetWidth;
+          authPasswordInput.classList.add("shake");
+          setTimeout(function () {
+            authPasswordInput.classList.remove("shake");
+          }, 380);
+        }
+      }
+    });
+
+    authModal.addEventListener("click", function (e) {
+      if (e.target === authModal) {
+        closeAuthModal();
+      }
+    });
+
+    // -----------------------------------------
+    // 6. 가방 청소하기 모드 (삭제 & 플로팅 + 소지품 추가)
+    // -----------------------------------------
+    cleanBagBtn.addEventListener("click", function () {
+      openAuthModal("clean");
+    });
+
+    function enterCleanMode() {
+      isCleanMode = true;
+      cleanBagBtn.classList.add("hidden");
+      cleanDoneBtn.classList.remove("hidden");
+      floatingAddBtn.classList.remove("hidden");
+      renderScatteredItems();
+    }
+
+    cleanDoneBtn.addEventListener("click", function () {
+      isCleanMode = false;
+      cleanDoneBtn.classList.add("hidden");
+      floatingAddBtn.classList.add("hidden");
+      cleanBagBtn.classList.remove("hidden");
+      renderScatteredItems();
+    });
+
+    floatingAddBtn.addEventListener("click", function () {
+      const nextNum = String(items.length + 1).padStart(2, "0");
+      const isRight = items.length % 2 === 0;
+      const newItem = {
+        id: "ITEM_" + nextNum,
+        name: "",
+        narrative: "",
+        statusLeft: "",
+        statusRight: "",
+        image: PLACEHOLDER_NEW_ICON,
+        rotation: (isRight ? 1 : -1) * (5 + Math.floor(Math.random() * 9)),
+        offsetX: isRight ? -(Math.floor(Math.random() * 14) + 4) : (Math.floor(Math.random() * 14) + 4),
+        offsetY: Math.floor(Math.random() * 9) - 6,
+        size: 142 + Math.floor(Math.random() * 19)
+      };
+      items.push(newItem);
+      saveItems();
+      renderScatteredItems();
+      appViewport.scrollTop = appViewport.scrollHeight;
+    });
+
+    // -----------------------------------------
+    // 7. 분리된 두 박스 상세 모달 (Box 1: 이미지 / Box 2: 텍스트 or 레트로 상태창)
+    // -----------------------------------------
+    function applyTextBoxView(item) {
+      const hasNarrative = Boolean(item.narrative && item.narrative.trim().length > 0);
+
+      modalEditSection.classList.add("hidden");
+      modalImageBox.classList.remove("editing-active");
+      modalImageEditBadge.classList.add("hidden");
+
+      if (!hasNarrative) {
+        modalViewSection.classList.add("hidden");
+        modalRetroSection.classList.remove("hidden");
+        modalTextBox.classList.add("retro-box");
+      } else {
+        modalRetroSection.classList.add("hidden");
+        modalViewSection.classList.remove("hidden");
+        modalTextBox.classList.remove("retro-box");
+
+        modalIdText.textContent = item.id || "";
+        modalNameText.textContent = item.name || "";
+        modalNarrativeText.textContent = item.narrative || "";
+        modalStatusLeft.textContent = item.statusLeft || "";
+        modalStatusRight.textContent = item.statusRight || "";
+      }
+    }
+
+    function openSplitModal(index) {
+      const item = items[index];
+      if (!item) return;
+      activeItemIndex = index;
+      pendingEditImageData = null;
+
+      modalItemImg.src = item.image || PLACEHOLDER_NEW_ICON;
+      applyTextBoxView(item);
+      itemModal.classList.add("open");
+    }
+
+    function closeSplitModal() {
+      itemModal.classList.remove("open");
+      modalEditSection.classList.add("hidden");
+      modalImageBox.classList.remove("editing-active");
+      modalImageEditBadge.classList.add("hidden");
+      modalTextBox.classList.remove("retro-box");
+      activeItemIndex = null;
+      pendingEditImageData = null;
+    }
+
+    function enterModalEditMode() {
+      if (activeItemIndex === null || !items[activeItemIndex]) return;
+      const item = items[activeItemIndex];
+      pendingEditImageData = item.image || PLACEHOLDER_NEW_ICON;
+
+      editIdInput.value = item.id || "";
+      editNameInput.value = item.name || "";
+      editNarrativeInput.value = item.narrative || "";
+      editStatusLeftInput.value = item.statusLeft || "";
+      editStatusRightInput.value = item.statusRight || "";
+
+      modalViewSection.classList.add("hidden");
+      modalRetroSection.classList.add("hidden");
+      modalTextBox.classList.remove("retro-box");
+      modalEditSection.classList.remove("hidden");
+
+      modalImageBox.classList.add("editing-active");
+      modalImageEditBadge.classList.remove("hidden");
+    }
+
+    // Box 1(이미지 박스) 클릭 -> 보기 모드면 무텍스트 인증 / 수정 모드면 이미지 업로드
+    modalImageBox.addEventListener("click", function () {
+      if (modalEditSection.classList.contains("hidden")) {
+        openAuthModal("editItem");
+      } else {
+        modalImageFileInput.click();
+      }
+    });
+
+    modalImageFileInput.addEventListener("change", function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const dataUrl = ev.target.result;
+        if (typeof dataUrl === "string") {
+          pendingEditImageData = dataUrl;
+          modalItemImg.src = dataUrl;
+        }
+      };
+      reader.readAsDataURL(file);
+      modalImageFileInput.value = "";
+    });
+
+    editSaveBtn.addEventListener("click", function () {
+      if (activeItemIndex === null || !items[activeItemIndex]) return;
+      const item = items[activeItemIndex];
+
+      item.id = editIdInput.value;
+      item.name = editNameInput.value;
+      item.narrative = editNarrativeInput.value;
+      item.statusLeft = editStatusLeftInput.value;
+      item.statusRight = editStatusRightInput.value;
+      if (pendingEditImageData) {
+        item.image = pendingEditImageData;
+      }
+
+      saveItems();
+      renderScatteredItems();
+
+      modalItemImg.src = item.image;
+      applyTextBoxView(item);
+      pendingEditImageData = null;
+    });
+
+    editCancelBtn.addEventListener("click", function () {
+      if (activeItemIndex !== null && items[activeItemIndex]) {
+        const item = items[activeItemIndex];
+        modalItemImg.src = item.image || PLACEHOLDER_NEW_ICON;
+        applyTextBoxView(item);
+      }
+      pendingEditImageData = null;
+    });
+
+    modalCloseBtn.addEventListener("click", closeSplitModal);
+    itemModal.addEventListener("click", function (e) {
+      if (e.target === itemModal || e.target === modalBoxesWrap) {
+        closeSplitModal();
+      }
+    });
+
+    window.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") {
+        if (authModal.classList.contains("open")) {
+          closeAuthModal();
+        } else if (itemModal.classList.contains("open")) {
+          closeSplitModal();
+        }
+      }
+    });
+
+    // 초기화
+    updateStatusClock();
+    setInterval(updateStatusClock, 30000);
+    loadBagImage();
+    loadItems();
+    setInterval(function () {
+      loadBagImage();
+      loadItems();
+    }, 15000);
+  </script>
+</body>
+</html>
