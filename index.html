@@ -147,7 +147,7 @@
       align-items: center;
       width: 100%;
       min-height: 146px;
-      margin-top: -14px; /* 자연스러운 겹침/흩뿌림으로 과도한 공백 제거 */
+      margin-top: -14px;
     }
 
     .item-row:first-child {
@@ -164,28 +164,29 @@
       padding-left: 4px;
     }
 
+    /* 선·박스·그림자 없이 배경 위에 이미지 그대로 얹힘 */
     .item-card {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(14, 14, 18, 0.92);
-      border: 1px solid var(--border-dim);
+      background: none;
+      border: none;
       cursor: pointer;
       outline: none;
-      overflow: hidden;
-      padding: 18px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
-      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      overflow: visible;
+      padding: 0;
+      margin: 0;
+      box-shadow: none;
+      filter: none;
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
       transform: translate(var(--ox, 0px), var(--oy, 0px)) rotate(var(--rot, 0deg));
     }
 
     .item-card:hover,
     .item-card:active {
-      border-color: var(--border-bright);
-      background: rgba(24, 24, 30, 0.98);
       z-index: 25;
-      transform: translate(var(--ox, 0px), calc(var(--oy, 0px) - 4px)) rotate(0deg) scale(1.05);
+      transform: translate(var(--ox, 0px), calc(var(--oy, 0px) - 4px)) rotate(0deg) scale(1.06);
     }
 
     .item-card img {
@@ -194,6 +195,10 @@
       object-fit: contain;
       display: block;
       pointer-events: none;
+      background: none;
+      border: none;
+      box-shadow: none;
+      filter: none;
     }
 
     /* 청소 모드 삭제 버튼 */
@@ -326,14 +331,11 @@
 </head>
 <body>
   <div class="phone-screen">
-    <!-- 실제 웹앱 뷰포트 -->
     <div id="app-viewport" class="app-viewport">
       <div class="bg-noise"></div>
 
-      <!-- 상단 고정 헤더 -->
       <header class="sticky top-0 left-0 right-0 z-40 h-13 py-3 flex items-center justify-between px-4 border-b border-[#1c1c20] bg-[#08080a]/85 backdrop-blur-sm">
         <div class="flex items-center gap-2.5">
-          <!-- 소지품 뷰에서만 노출되는 최소 뒤로가기 버튼 -->
           <button
             id="back-to-bag-btn"
             type="button"
@@ -348,7 +350,6 @@
           </span>
         </div>
 
-        <!-- 우측 반투명 컨텍스트 버튼 (랜딩: 가방 변경하기 / 소지품: 가방 청소하기) -->
         <div class="flex items-center gap-2">
           <button id="change-bag-btn" type="button" class="ghost-btn">
             가방 변경하기
@@ -364,7 +365,6 @@
         </div>
       </header>
 
-      <!-- VIEW 1: 가방 랜딩 뷰 -->
       <section id="bag-view" class="min-h-[calc(100dvh-56px)] w-full flex flex-col items-center justify-center px-4 relative z-10">
         <div class="pointer-events-none absolute inset-0 flex items-center justify-center opacity-15">
           <div class="w-px h-full bg-[#2b2b30]"></div>
@@ -387,18 +387,15 @@
         </div>
       </section>
 
-      <!-- VIEW 2: 소지품 뷰 (1열 교차 지그재그: 우 -> 좌 -> 우 -> 좌) -->
       <section id="items-view" class="hidden w-full relative z-10">
         <div id="scattered-list" class="scattered-list"></div>
       </section>
     </div>
 
-    <!-- 플로팅 + 소지품 추가 버튼 (청소 모드 전용) -->
     <button id="floating-add-btn" type="button" class="floating-add-btn hidden">
       + 소지품 추가
     </button>
 
-    <!-- 소지품 상세 모달: 완전히 분리된 두 개의 박스 (Box 1: 이미지 / Box 2: 텍스트 or 레트로 상태창) -->
     <div
       id="item-modal"
       class="modal-backdrop z-50 flex flex-col items-center justify-center p-4 pt-12 pb-8 bg-black/82 overflow-y-auto"
@@ -406,7 +403,6 @@
       aria-modal="true"
     >
       <div id="modal-boxes-wrap" class="w-full flex flex-col items-center gap-4 my-auto">
-        <!-- BOX 1 (상단): 독립된 확대 이미지 박스 -->
         <button
           id="modal-image-box"
           type="button"
@@ -422,7 +418,6 @@
         </button>
         <input id="modal-image-file-input" type="file" accept="image/*" class="hidden" />
 
-        <!-- BOX 2 (하단): 독립된 텍스트 박스 -->
         <div
           id="modal-text-box"
           class="split-box standalone-text-box w-full bg-[#0e0e12]/95 border border-[#34343a] p-5 flex flex-col justify-between min-h-[200px]"
@@ -436,7 +431,6 @@
             X
           </button>
 
-          <!-- 보기 모드 A: 서사가 있는 일반 소지품 -->
           <div id="modal-view-section" class="flex flex-col justify-between pr-5">
             <div>
               <p id="modal-id-text" class="font-mono-tech text-[10px] text-[#71717a] tracking-wider uppercase mb-1">
@@ -458,14 +452,12 @@
             </div>
           </div>
 
-          <!-- 보기 모드 B: 서사가 비어 있는 이미지 전용 소지품 (레트로 게임 상태창) -->
           <div id="modal-retro-section" class="hidden flex flex-col items-center justify-center py-10 px-2 text-center">
             <p class="font-mono-tech text-[13px] text-[#f4f4f5] leading-relaxed">
               아직 별 내용은 없는 듯하다.... 다른 걸 확인하자.<span class="blink-cursor ml-1">_</span>
             </p>
           </div>
 
-          <!-- 수정 모드: 전체 필드 인라인 편집 -->
           <div id="modal-edit-section" class="hidden flex flex-col gap-2.5 w-full pt-5">
             <div class="grid grid-cols-2 gap-2">
               <div>
@@ -535,7 +527,6 @@
       </div>
     </div>
 
-    <!-- 무텍스트 비밀번호 인증 모달 (오직 <input type="password"> 하나만 존재) -->
     <div
       id="auth-modal"
       class="modal-backdrop z-[70] flex items-center justify-center p-4 bg-black/78"
@@ -552,10 +543,6 @@
   </div>
 
   <script>
-    /**
-     * [SHA-256 비밀번호 해시 검증]
-     * 비밀번호 '내가송은석이다'를 평문 대신 UTF-16 코드 포인트로 조합해 Web Crypto API SHA-256으로 검증합니다.
-     */
     async function sha256Hex(text) {
       const encoder = new TextEncoder();
       const data = encoder.encode(text);
@@ -621,7 +608,6 @@
       `<rect x="14" y="14" width="36" height="36" stroke-dasharray="4 4"/><path d="M32 23v18M23 32h18"/>`
     );
 
-    // 기본 소지품 5개 (1열 지그재그: 우 -> 좌 -> 우 -> 좌 -> 우, 140px~160px 크기, 자연스러운 회전)
     const DEFAULT_ITEMS = [
       {
         id: "ITEM_01",
@@ -685,14 +671,12 @@
       }
     ];
 
-    // 상태 변수
     let items = [];
     let isCleanMode = false;
     let activeItemIndex = null;
     let pendingEditImageData = null;
-    let authPurpose = null; // "clean" | "editItem" | "changeBag"
+    let authPurpose = null;
 
-    // DOM 참조
     const appViewport = document.getElementById("app-viewport");
     const bagView = document.getElementById("bag-view");
     const itemsView = document.getElementById("items-view");
@@ -739,9 +723,6 @@
     const authModal = document.getElementById("auth-modal");
     const authPasswordInput = document.getElementById("auth-password-input");
 
-    // -----------------------------------------
-    // 1. Firebase Realtime Database + localStorage 폴백 로드 / 저장
-    // -----------------------------------------
     async function loadBagImage() {
       try {
         const res = await fetch(FIREBASE_BAG_ENDPOINT, { cache: "no-store" });
@@ -834,9 +815,6 @@
       }
     }
 
-    // -----------------------------------------
-    // 2. 뷰 전환 (가방 랜딩 뷰 <-> 소지품 뷰)
-    // -----------------------------------------
     function showItemsView() {
       bagView.classList.add("hidden");
       itemsView.classList.remove("hidden");
@@ -872,9 +850,6 @@
     bagTrigger.addEventListener("click", showItemsView);
     backToBagBtn.addEventListener("click", showBagView);
 
-    // -----------------------------------------
-    // 3. 가방 이미지 변경 (인증 후 파일 선택기 오픈)
-    // -----------------------------------------
     changeBagBtn.addEventListener("click", function () {
       openAuthModal("changeBag");
     });
@@ -894,9 +869,6 @@
       bagFileInput.value = "";
     });
 
-    // -----------------------------------------
-    // 4. 소지품 1열 교차 지그재그 렌더링 (우 -> 좌 -> 우 -> 좌...)
-    // -----------------------------------------
     function renderScatteredItems() {
       scatteredList.innerHTML = "";
 
@@ -957,9 +929,6 @@
       });
     }
 
-    // -----------------------------------------
-    // 5. 무텍스트 비밀번호 인증 모달 (SHA-256)
-    // -----------------------------------------
     function openAuthModal(purpose) {
       authPurpose = purpose;
       authPasswordInput.value = "";
@@ -1008,9 +977,6 @@
       }
     });
 
-    // -----------------------------------------
-    // 6. 가방 청소하기 모드 (삭제 & 플로팅 + 소지품 추가)
-    // -----------------------------------------
     cleanBagBtn.addEventListener("click", function () {
       openAuthModal("clean");
     });
@@ -1052,9 +1018,6 @@
       appViewport.scrollTop = appViewport.scrollHeight;
     });
 
-    // -----------------------------------------
-    // 7. 분리된 두 박스 상세 모달 (Box 1: 이미지 / Box 2: 텍스트 or 레트로 상태창)
-    // -----------------------------------------
     function applyTextBoxView(item) {
       const hasNarrative = Boolean(item.narrative && item.narrative.trim().length > 0);
 
@@ -1120,7 +1083,6 @@
       modalImageEditBadge.classList.remove("hidden");
     }
 
-    // Box 1(이미지 박스) 클릭 -> 보기 모드면 무텍스트 인증 / 수정 모드면 이미지 업로드
     modalImageBox.addEventListener("click", function () {
       if (modalEditSection.classList.contains("hidden")) {
         openAuthModal("editItem");
@@ -1191,7 +1153,6 @@
       }
     });
 
-    // 초기화
     loadBagImage();
     loadItems();
     setInterval(function () {
