@@ -566,6 +566,7 @@
 
     const _seedCodes = [45236, 44032, 49569, 51008, 49437, 51060, 45796];
     let _cachedTargetHash = null;
+    let isAuthenticated = false;
 
     async function verifyPassword(input) {
       try {
@@ -578,6 +579,16 @@
       } catch (e) {
         console.error("Password verification failed:", e);
         return false;
+      }
+    }
+
+    function runAuthorizedAction(purpose) {
+      if (purpose === "clean") {
+        enterCleanMode();
+      } else if (purpose === "editItem") {
+        enterModalEditMode();
+      } else if (purpose === "changeBag") {
+        bagFileInput.click();
       }
     }
 
@@ -944,6 +955,10 @@
     }
 
     function openAuthModal(purpose) {
+      if (isAuthenticated) {
+        runAuthorizedAction(purpose);
+        return;
+      }
       authPurpose = purpose;
       authPasswordInput.value = "";
       authPasswordInput.classList.remove("shake");
@@ -964,15 +979,10 @@
       if (e.key === "Enter") {
         const ok = await verifyPassword(authPasswordInput.value);
         if (ok) {
+          isAuthenticated = true;
           const target = authPurpose;
           closeAuthModal();
-          if (target === "clean") {
-            enterCleanMode();
-          } else if (target === "editItem") {
-            enterModalEditMode();
-          } else if (target === "changeBag") {
-            bagFileInput.click();
-          }
+          runAuthorizedAction(target);
         } else {
           authPasswordInput.value = "";
           authPasswordInput.classList.remove("shake");
