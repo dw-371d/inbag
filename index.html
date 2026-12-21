@@ -295,7 +295,12 @@
     .standalone-text-box {
       position: relative;
       max-width: 480px;
+      cursor: pointer;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
+    }
+
+    .standalone-text-box.editing-active {
+      cursor: default;
     }
 
     /* 레트로 게임 상태창 스타일 */
@@ -423,6 +428,14 @@
           class="split-box standalone-text-box w-full bg-[#0e0e12]/95 border border-[#34343a] p-5 flex flex-col justify-between min-h-[200px]"
         >
           <button
+            id="modal-back-btn"
+            type="button"
+            aria-label="되돌아가기"
+            class="absolute top-3.5 right-12 font-mono-tech text-xs w-7 h-7 flex items-center justify-center border border-[#2a2a30] text-[#71717a] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
+          >
+            ←
+          </button>
+          <button
             id="modal-close-btn"
             type="button"
             aria-label="닫기"
@@ -431,7 +444,7 @@
             X
           </button>
 
-          <div id="modal-view-section" class="flex flex-col justify-between pr-5">
+          <div id="modal-view-section" class="flex flex-col justify-between pr-14">
             <div>
               <p id="modal-id-text" class="font-mono-tech text-[10px] text-[#71717a] tracking-wider uppercase mb-1">
                 ITEM_01
@@ -700,6 +713,7 @@
     const modalImageFileInput = document.getElementById("modal-image-file-input");
 
     const modalTextBox = document.getElementById("modal-text-box");
+    const modalBackBtn = document.getElementById("modal-back-btn");
     const modalCloseBtn = document.getElementById("modal-close-btn");
 
     const modalViewSection = document.getElementById("modal-view-section");
@@ -1022,6 +1036,7 @@
       const hasNarrative = Boolean(item.narrative && item.narrative.trim().length > 0);
 
       modalEditSection.classList.add("hidden");
+      modalTextBox.classList.remove("editing-active");
       modalImageBox.classList.add("hidden");
       modalImageBox.classList.remove("editing-active");
       modalImageEditBadge.classList.add("hidden");
@@ -1057,6 +1072,7 @@
     function closeSplitModal() {
       itemModal.classList.remove("open");
       modalEditSection.classList.add("hidden");
+      modalTextBox.classList.remove("editing-active");
       modalImageBox.classList.add("hidden");
       modalImageBox.classList.remove("editing-active");
       modalImageEditBadge.classList.add("hidden");
@@ -1079,12 +1095,20 @@
       modalViewSection.classList.add("hidden");
       modalRetroSection.classList.add("hidden");
       modalTextBox.classList.remove("retro-box");
+      modalTextBox.classList.add("editing-active");
       modalEditSection.classList.remove("hidden");
 
       modalImageBox.classList.remove("hidden");
       modalImageBox.classList.add("editing-active");
       modalImageEditBadge.classList.remove("hidden");
     }
+
+    modalTextBox.addEventListener("click", function (e) {
+      if (e.target.closest("#modal-back-btn, #modal-close-btn")) return;
+      if (modalEditSection.classList.contains("hidden")) {
+        openAuthModal("editItem");
+      }
+    });
 
     modalImageBox.addEventListener("click", function () {
       if (modalEditSection.classList.contains("hidden")) {
@@ -1137,6 +1161,12 @@
         applyTextBoxView(item);
       }
       pendingEditImageData = null;
+    });
+
+    modalBackBtn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      closeSplitModal();
+      showItemsView();
     });
 
     modalCloseBtn.addEventListener("click", closeSplitModal);
