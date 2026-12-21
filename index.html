@@ -295,6 +295,8 @@
     .standalone-text-box {
       position: relative;
       max-width: 480px;
+      max-height: calc(100dvh - 3rem);
+      overflow-y: auto;
       cursor: pointer;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
     }
@@ -403,7 +405,7 @@
 
     <div
       id="item-modal"
-      class="modal-backdrop z-50 flex flex-col items-center justify-center p-4 pt-12 pb-8 bg-black/82 overflow-y-auto"
+      class="modal-backdrop z-50 flex flex-col items-center justify-start p-4 pt-6 pb-8 bg-black/82 overflow-y-auto"
       role="dialog"
       aria-modal="true"
     >
@@ -427,24 +429,26 @@
           id="modal-text-box"
           class="split-box standalone-text-box w-full bg-[#0e0e12]/95 border border-[#34343a] p-5 flex flex-col justify-between min-h-[200px]"
         >
-          <button
-            id="modal-back-btn"
-            type="button"
-            aria-label="되돌아가기"
-            class="absolute top-3.5 right-12 font-mono-tech text-xs w-7 h-7 flex items-center justify-center border border-[#2a2a30] text-[#71717a] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
-          >
-            ←
-          </button>
-          <button
-            id="modal-close-btn"
-            type="button"
-            aria-label="닫기"
-            class="absolute top-3.5 right-3.5 font-mono-tech text-xs w-7 h-7 flex items-center justify-center border border-[#2a2a30] text-[#71717a] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
-          >
-            X
-          </button>
+          <div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#222226] shrink-0">
+            <button
+              id="modal-back-btn"
+              type="button"
+              aria-label="되돌아가기"
+              class="font-mono-tech text-[11px] px-2.5 py-1 flex items-center gap-1 border border-[#2a2a30] text-[#a1a1aa] hover:border-[#e8e8ec] hover:text-white active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
+            >
+              ← 되돌아가기
+            </button>
+            <button
+              id="modal-close-btn"
+              type="button"
+              aria-label="닫기"
+              class="font-mono-tech text-xs w-7 h-7 flex items-center justify-center border border-[#2a2a30] text-[#71717a] active:border-[#e8e8ec] active:text-white transition-colors cursor-pointer"
+            >
+              X
+            </button>
+          </div>
 
-          <div id="modal-view-section" class="flex flex-col justify-between pr-14">
+          <div id="modal-view-section" class="flex flex-col justify-between flex-1">
             <div>
               <p id="modal-id-text" class="font-mono-tech text-[10px] text-[#71717a] tracking-wider uppercase mb-1">
                 ITEM_01
@@ -471,7 +475,7 @@
             </p>
           </div>
 
-          <div id="modal-edit-section" class="hidden flex flex-col gap-2.5 w-full pt-5">
+          <div id="modal-edit-section" class="hidden flex flex-col gap-2.5 w-full pt-1">
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block font-mono-tech text-[10px] text-[#71717a] mb-1">ID</label>
@@ -1066,6 +1070,7 @@
         modalStatusLeft.textContent = item.statusLeft || "";
         modalStatusRight.textContent = item.statusRight || "";
       }
+      modalTextBox.scrollTop = 0;
     }
 
     function openSplitModal(index) {
@@ -1076,6 +1081,7 @@
 
       modalItemImg.src = item.image || PLACEHOLDER_NEW_ICON;
       applyTextBoxView(item);
+      itemModal.scrollTop = 0;
       itemModal.classList.add("open");
     }
 
